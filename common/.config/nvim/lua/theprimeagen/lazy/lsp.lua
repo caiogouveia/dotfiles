@@ -31,7 +31,7 @@ return {
         capabilities.workspace.didChangeWatchedFiles = { dynamicRegistration = false }
 
         require("fidget").setup({})
-        require("mason").setup()
+        require("mason").setup({ ui = { backdrop = require("theprimeagen.backdrop").BLEND } })
         -- Keymaps do LSP
         vim.api.nvim_create_autocmd('LspAttach', {
             group = vim.api.nvim_create_augroup('UserLspConfig', {}),
@@ -149,7 +149,6 @@ return {
                 "rust_analyzer",
                 "vtsls",
                 "tailwindcss",
-                "kotlin_lsp", -- LSP oficial da JetBrains (Kotlin/Compose)
             },
         })
 
@@ -157,7 +156,6 @@ return {
         require("mason-tool-installer").setup({
             ensure_installed = {
                 "swiftformat",
-                "ktlint",
             },
         })
 

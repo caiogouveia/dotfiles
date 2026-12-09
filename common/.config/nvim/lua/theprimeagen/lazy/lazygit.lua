@@ -7,4 +7,7 @@ return {
 	dependencies = {
 		"nvim-lua/plenary.nvim",
 	},
+	init = function()
+		require("theprimeagen.backdrop").attach("lazygit")
+	end,
 }
