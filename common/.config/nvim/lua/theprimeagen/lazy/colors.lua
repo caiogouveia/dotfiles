@@ -201,7 +201,7 @@ function ThemePicker()
 		on_change = function(item)
 			---@cast item ThemeItem
 			apply_theme(item)
-			preview_elsewhere(item.name)
+			preview_elsewhere(item.variant and (item.name .. ":" .. item.variant) or item.name)
 		end,
 		on_submit = function(item)
 			submitted = true
