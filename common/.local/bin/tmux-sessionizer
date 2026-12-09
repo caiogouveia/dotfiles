@@ -4,6 +4,27 @@ CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/tmux-sessionizer"
 CONFIG_FILE="$CONFIG_DIR/$CONFIG_FILE_NAME"
 PANE_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/tmux-sessionizer"
 PANE_CACHE_FILE="$PANE_CACHE_DIR/panes.cache"
+HISTORY_FILE="$PANE_CACHE_DIR/history"
+
+# usado internamente pelo --preview do fzf
+preview() {
+    if [[ "$1" =~ ^\[TMUX\]\ (.+)$ ]]; then
+        tmux capture-pane -ep -t "=${BASH_REMATCH[1]}:"
+        return
+    fi
+
+    # só mostra git na raiz do projeto, não em subpastas
+    if [[ -e "$1/.git" ]]; then
+        git -C "$1" -c core.fsmonitor=false -c color.status=always status -sb | head -n 15
+        echo
+    fi
+    ls -A "$1"
+}
+
+if [[ "$1" == "--preview" ]]; then
+    preview "$2"
+    exit 0
+fi
 
 # config file example
 # ------------------------
@@ -33,10 +54,6 @@ PANE_CACHE_FILE="$PANE_CACHE_DIR/panes.cache"
 
 if [[ -f "$CONFIG_FILE" ]]; then
     source "$CONFIG_FILE"
-fi
-
-if [[ -f "$CONFIG_FILE_NAME" ]]; then
-    source "$CONFIG_FILE_NAME"
 fi
 
 if [[ $TS_LOG != "true" ]]; then
@@ -220,16 +237,34 @@ if [[ ${#TS_EXTRA_SEARCH_PATHS[@]} -gt 0 ]]; then
     TS_SEARCH_PATHS+=("${TS_EXTRA_SEARCH_PATHS[@]}")
 fi
 
-# utility function to find directories
-find_dirs() {
-    # list TMUX sessions
+# projetos abertos recentemente, o mais novo primeiro
+recent_dirs() {
+    [[ -f "$HISTORY_FILE" ]] || return 0
+    while IFS= read -r dir; do
+        [[ -d "$dir" ]] && echo "$dir"
+    done < "$HISTORY_FILE"
+}
+
+save_history() {
+    mkdir -p "$PANE_CACHE_DIR"
+    {
+        echo "$1"
+        grep -vFx -- "$1" "$HISTORY_FILE" 2>/dev/null
+    } | head -n 50 > "$HISTORY_FILE.tmp"
+    mv "$HISTORY_FILE.tmp" "$HISTORY_FILE"
+}
+
+list_sessions() {
     if [[ -n "${TMUX}" ]]; then
         current_session=$(tmux display-message -p '#S')
         tmux list-sessions -F "[TMUX] #{session_name}" 2>/dev/null | grep -vFx "[TMUX] $current_session"
     else
         tmux list-sessions -F "[TMUX] #{session_name}" 2>/dev/null
     fi
+}
 
+# utility function to find directories
+find_dirs() {
     # note: TS_SEARCH_PATHS is an array of paths to search for directories
     # if the path ends with :number, it will search for directories with a max depth of number ;)
     # if there is no number, it will search for directories with a max depth defined by TS_MAX_DEPTH or 1 if not set
@@ -240,9 +275,10 @@ find_dirs() {
             depth="${BASH_REMATCH[2]}"
         else
             path="$entry"
+            depth=""
         fi
 
-        [[ -d "$path" ]] && find "$path" -mindepth 1 -maxdepth "${depth:-${TS_MAX_DEPTH:-1}}" -path '*/.git' -prune -o -type d -print
+        [[ -d "$path" ]] && find "$path" -mindepth 1 -maxdepth "${depth:-${TS_MAX_DEPTH:-1}}" -path '*/.git' -prune -o -type d -print 2>/dev/null
     done
 }
 
@@ -318,15 +354,24 @@ if [[ ! -z $session_cmd ]]; then
 elif [[ ! -z $user_selected ]]; then
     selected="$user_selected"
 else
-    selected=$(find_dirs | fzf)
+    # awk remove as repetições mantendo a primeira ocorrência (sessões e recentes)
+    selected=$({ list_sessions; recent_dirs; find_dirs; } |
+        awk '!seen[$0]++' |
+        fzf --preview "$(printf '%q' "$0") --preview {}" --preview-window 'right,50%')
 fi
 
 if [[ -z $selected ]]; then
     exit 0
 fi
 
+# sessão já existente: troca direto, sem derivar o nome a partir de um caminho
 if [[ "$selected" =~ ^\[TMUX\]\ (.+)$ ]]; then
-    selected="${BASH_REMATCH[1]}"
+    switch_to "=${BASH_REMATCH[1]}"
+    exit 0
+fi
+
+if [[ -d "$selected" ]]; then
+    save_history "$(cd "$selected" && pwd)"
 fi
 
 selected_name=$(basename "$selected" | tr . _)
