@@ -51,7 +51,7 @@ export CPPFLAGS="-I/opt/homebrew/opt/node@22/include"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 # bun completions
-if [[ -d "$HOME/.bun/bun" ]]; then
+if [[ -s "$HOME/.bun/_bun" ]]; then
     source "$HOME/.bun/_bun"
 fi
 
@@ -93,13 +93,23 @@ if [[ -f "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]]
     source $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
 
-export PATH="$PATH:$(go env GOPATH)/bin"
-
-# php composer
-if [[ -d "$HOME/.config/composer/vendor/bin" ]]; then
-    export PATH=$HOME/.config/composer/vendor/bin:$PATH
+# golang
+if command -v go >/dev/null 2>&1; then
+    export PATH="$PATH:$(go env GOPATH)/bin"
 fi
 
+# php composer
+export COMPOSER_HOME="$HOME/.config/composer"
+if [[ -d "$HOME/.config/composer/vendor/bin" ]]; then
+    export PATH=$COMPOSER_HOME/vendor/bin:$PATH
+fi
+
+# rust laravel-cli
+if [[ -f "$HOME/.config/laravel-cli/env.sh" ]]; then
+    . "$HOME/.config/laravel-cli/env.sh"
+fi
+
+# php
 if [[ "$OSTYPE" == "darwin"* ]]; then
     # php 8.4 mac
     export PATH="/opt/homebrew/opt/php@8.4/bin:$PATH"
@@ -107,4 +117,10 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 
     export LDFLAGS="-L/opt/homebrew/opt/php@8.4/lib"
     export CPPFLAGS="-I/opt/homebrew/opt/php@8.4/include"
+fi
+
+
+# rust
+if [[ -d "$HOME/.cargo/env" ]]; then
+. "$HOME/.cargo/env"
 fi
