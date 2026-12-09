@@ -2,6 +2,7 @@
 # Sincroniza o tema do tmux, Ghostty, Alacritty e dos nvim abertos com o
 # tema salvo em ~/.config/nvim/.colorscheme.
 #   theme.sh                  aplica o tema salvo
+# <nome> pode ser "tema" ou "tema:variante" (ex.: fluoromachine:delta).
 #   theme.sh <nome>           salva <nome> e aplica
 #   theme.sh --preview <nome> aplica <nome> sem salvar
 #   theme.sh --pick           escolhe com fzf, com preview ao navegar
@@ -15,22 +16,33 @@ FALLBACK="vesper"
 # Temas na ordem da tabela `themes` do nvim; os que só existem no tmux vão no fim.
 list_themes() {
     {
-        awk '/^local themes = \{/{f=1;next} f&&/^\}/{exit} f' "$NVIM_THEMES" 2>/dev/null |
-            sed -n 's/.*name = "\([^"]*\)".*/\1/p'
+        awk '
+            function flush() { if (n != "") print (v != "" ? n ":" v : n); n = v = "" }
+            /^local themes = \{/ { f = 1; next }
+            f && /^\}/ { exit }
+            f && match($0, /name = "[^"]*"/) { flush(); n = substr($0, RSTART + 8, RLENGTH - 9) }
+            f && match($0, /variant = "[^"]*"/) { v = substr($0, RSTART + 11, RLENGTH - 12) }
+            END { flush() }
+        ' "$NVIM_THEMES" 2>/dev/null
         ls "$THEMES_DIR" | sed 's/\.conf$//'
-    } | awk '!seen[$0]++' | while read -r t; do
-        [ -f "$THEMES_DIR/$t.conf" ] && echo "$t"
-    done
+    } | awk '{ split($0, p, ":") } !seen[$0]++ && !(index($0, ":") == 0 && variant[$0]) { if (index($0, ":")) variant[p[1]] = 1; print }' |
+        while read -r t; do
+            [ -f "$THEMES_DIR/${t%%:*}.conf" ] && echo "$t"
+        done
 }
 
 saved_theme() {
-    sed -n 's/.*"name":"\([^"]*\)".*/\1/p' "$STATE_FILE" 2>/dev/null
+    local name variant
+    name=$(sed -n 's/.*"name":"\([^"]*\)".*/\1/p' "$STATE_FILE" 2>/dev/null)
+    variant=$(sed -n 's/.*"variant":"\([^"]*\)".*/\1/p' "$STATE_FILE" 2>/dev/null)
+    echo "$name${variant:+:$variant}"
 }
 
 # Pede para cada nvim aberto sincronizar: com nome faz preview, sem nome volta ao salvo.
 notify_nvims() {
     local expr
-    if [ -n "$1" ]; then expr="luaeval('ThemeSync(_A)', '$1')"; else expr="luaeval('ThemeSync()')"; fi
+    if [[ "$1" == *:* ]]; then expr="luaeval('ThemeSync(_A[1], _A[2])', ['${1%%:*}', '${1#*:}'])"
+    elif [ -n "$1" ]; then expr="luaeval('ThemeSync(_A)', '$1')"; else expr="luaeval('ThemeSync()')"; fi
     local self
     self=$(printf '%s' "$NVIM_SELF" | tr -s /)
     find "${TMPDIR:-/tmp}" "${XDG_RUNTIME_DIR:-/tmp}" -type s -name 'nvim.*' 2>/dev/null | tr -s / | sort -u |
@@ -42,7 +54,7 @@ notify_nvims() {
 
 # Aplica <nome> no tmux e nos terminais.
 apply() {
-    local name="$1"
+    local name="${1%%:*}"
     [ -f "$THEMES_DIR/$name.conf" ] || name="$FALLBACK"
 
     # tmux (sem servidor rodando, só ignora)
@@ -82,7 +94,11 @@ case "$1" in
     *)
         if [ -n "$1" ]; then
             mkdir -p "$(dirname "$STATE_FILE")"
-            printf '{"name":"%s"}\n' "$1" > "$STATE_FILE"
+            if [[ "$1" == *:* ]]; then
+                printf '{"name":"%s","variant":"%s"}\n' "${1%%:*}" "${1#*:}" > "$STATE_FILE"
+            else
+                printf '{"name":"%s"}\n' "$1" > "$STATE_FILE"
+            fi
         fi
         apply "$(saved_theme)"
         notify_nvims
