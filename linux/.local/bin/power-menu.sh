@@ -1,5 +1,9 @@
 #!/usr/bin/env zsh
 
+# Abre o popup do Quickshell (PowerMenu.qml); se ele não estiver rodando,
+# cai no menu do fuzzel abaixo.
+qs -p ~/.config/quickshell ipc call power toggle 2>/dev/null && exit 0
+
 # Opções do menu
 lock="  Bloquear"
 logout="󰗽  Sair"

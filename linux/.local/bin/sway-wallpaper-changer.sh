@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Path to your wallpaper directory
-WALLPAPER_DIR="$HOME/Imagens/Wallpapers"
+WALLPAPER_DIR="$HOME/Imagens/Wallpapers/ulrick-wery-oilpaint-witcher.jpg"
 
 # Kill any previous instance of this script so reloads/restarts don't stack up
 for pid in $(pgrep -f "$(basename "$0")"); do

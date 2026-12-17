@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# ddimg — grava uma imagem num dispositivo de bloco usando dd.
+# Uso: ddimg [-n|--dry-run] <imagem> <device>
+#   ex: ddimg ~/Downloads/archlinux.iso /dev/sdb
+#   -n, --dry-run  faz todas as verificações e mostra o que seria executado, sem gravar
+# Aceita imagens compactadas: .gz .xz .zst .bz2
+set -euo pipefail
+
+dry_run=0
+args=()
+for a in "$@"; do
+    case "$a" in
+        -n|--dry-run) dry_run=1 ;;
+        *) args+=("$a") ;;
+    esac
+done
+set -- "${args[@]+"${args[@]}"}"
+
+if [[ $# -ne 2 ]]; then
+    echo "Uso: $(basename "$0") [-n|--dry-run] <imagem> <device>" >&2
+    echo "Discos disponíveis:" >&2
+    lsblk -d -o NAME,SIZE,MODEL,TRAN,RM -e 7 >&2
+    exit 1
+fi
+
+img="$1"
+dev="$2"
+[[ "$dev" != /dev/* ]] && dev="/dev/$dev"
+
+[[ -f "$img" ]] || { echo "Erro: imagem '$img' não encontrada." >&2; exit 1; }
+[[ -b "$dev" ]] || { echo "Erro: '$dev' não é um dispositivo de bloco." >&2; exit 1; }
+
+if [[ "$(lsblk -dno TYPE "$dev")" != "disk" ]]; then
+    echo "Erro: '$dev' não é um disco inteiro (é uma partição?). Use ex: /dev/sdb, não /dev/sdb1." >&2
+    exit 1
+fi
+
+# Impede gravar no disco do sistema
+# (1) algum filho do device (partição, LUKS, LVM...) montado em ponto crítico
+if lsblk -lno MOUNTPOINTS "$dev" | grep -qxE '/|/boot(/efi)?|/home|/usr|/var|\[SWAP\]'; then
+    echo "Erro: '$dev' contém partições do sistema montadas (/, /boot, /home, swap...). Abortando." >&2
+    exit 1
+fi
+# (2) sobe toda a cadeia (LVM -> LUKS -> partição -> disco) a partir do /
+root_src="$(findmnt -no SOURCE / | sed 's/\[.*//')"
+if lsblk -snlpo NAME,TYPE "$root_src" 2>/dev/null | awk '$2=="disk"{print $1}' | grep -qxF "$dev"; then
+    echo "Erro: '$dev' é o disco do sistema (/). Abortando." >&2
+    exit 1
+fi
+
+echo "Imagem : $img ($(du -h "$img" | cut -f1))"
+echo "Destino:"
+lsblk -o NAME,SIZE,MODEL,FSTYPE,MOUNTPOINTS "$dev"
+echo
+
+# Executa o comando, ou só mostra se for dry-run
+run() {
+    if (( dry_run )); then
+        printf '[dry-run] %s\n' "$*"
+    else
+        "$@"
+    fi
+}
+
+if (( dry_run )); then
+    echo "[dry-run] Nada será gravado. Comandos que seriam executados:"
+else
+echo "ATENÇÃO: TODOS os dados em $dev serão APAGADOS."
+read -rp "Digite o nome do device ($(basename "$dev")) para confirmar: " confirm
+[[ "$confirm" == "$(basename "$dev")" ]] || { echo "Cancelado."; exit 1; }
+fi
+
+# Desmonta partições montadas
+for part in $(lsblk -lnpo NAME,MOUNTPOINTS "$dev" | awk 'NF>1 {print $1}'); do
+    echo "Desmontando $part..."
+    run sudo umount "$part"
+done
+
+case "$img" in
+    *.gz)  reader=(gzip -dc "$img") ;;
+    *.xz)  reader=(xz -dc "$img") ;;
+    *.zst) reader=(zstd -dc "$img") ;;
+    *.bz2) reader=(bzip2 -dc "$img") ;;
+    *)     reader=() ;;
+esac
+
+if [[ ${#reader[@]} -eq 0 ]]; then
+    run sudo dd if="$img" of="$dev" bs=4M status=progress oflag=direct conv=fsync
+elif (( dry_run )); then
+    echo "[dry-run] ${reader[*]} | sudo dd of=$dev bs=4M status=progress oflag=direct conv=fsync iflag=fullblock"
+else
+    "${reader[@]}" | sudo dd of="$dev" bs=4M status=progress oflag=direct conv=fsync iflag=fullblock
+fi
+
+if (( dry_run )); then
+    echo "[dry-run] sync"
+    echo "[dry-run] OK — tudo verificado, nada foi gravado."
+else
+    sync
+    echo "Pronto! Imagem gravada em $dev."
+fi

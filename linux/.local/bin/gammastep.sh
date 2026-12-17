@@ -10,9 +10,9 @@ if [[ $1 = "toggle" ]]; then
 fi
 
 if pgrep -x "gammastep" > /dev/null; then
-	echo ""
+	echo "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>"
 	echo "Nightlight is on"
 else
-	echo ""
+	echo "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>"
 	echo "Nightlight is off"
 fi
