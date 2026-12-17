@@ -25,9 +25,13 @@ return {
             {},
             vim.lsp.protocol.make_client_capabilities(),
             cmp_lsp.default_capabilities())
+        -- Desliga o file watcher do LSP: em projetos grandes (Laravel com vendor/,
+        -- storage/, sqlite-journal) gerava milhares de eventos/erros por sessão.
+        capabilities.workspace = capabilities.workspace or {}
+        capabilities.workspace.didChangeWatchedFiles = { dynamicRegistration = false }
 
         require("fidget").setup({})
-        require("mason").setup()
+        require("mason").setup({ ui = { backdrop = require("theprimeagen.backdrop").BLEND } })
         -- Keymaps do LSP
         vim.api.nvim_create_autocmd('LspAttach', {
             group = vim.api.nvim_create_augroup('UserLspConfig', {}),
@@ -124,13 +128,29 @@ return {
             vim.lsp.enable("sourcekit")
         end
 
+        -- PHP: apenas o intelephense. O mason-lspconfig v2 habilita TODO LSP instalado,
+        -- o que subia phpactor + laravel-ls junto, todos indexando o vendor/.
+        vim.lsp.config("intelephense", {
+            settings = {
+                intelephense = {
+                    files = {
+                        exclude = {
+                            "**/storage/**", "**/bootstrap/cache/**", "**/node_modules/**",
+                            "**/database/*.sqlite*", "**/public/build/**", "**/.git/**",
+                        },
+                    },
+                    telemetry = { enabled = false },
+                },
+            },
+        })
+
         require("mason-lspconfig").setup({
+            automatic_enable = { exclude = { "phpactor", "laravel_ls" } },
             ensure_installed = {
                 "lua_ls",
                 "rust_analyzer",
                 "vtsls",
                 "tailwindcss",
-                "kotlin_lsp", -- LSP oficial da JetBrains (Kotlin/Compose)
             },
         })
 
@@ -138,7 +158,6 @@ return {
         require("mason-tool-installer").setup({
             ensure_installed = {
                 "swiftformat",
-                "ktlint",
             },
         })
 

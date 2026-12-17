@@ -41,6 +41,14 @@ local themes = {
 				theme = "delta",
 				glow = true,
 				transparent = false,
+				overrides = function(c)
+					-- highlight de busca em amarelo
+					return {
+						Search = { fg = c.bg, bg = c.yellow },
+						CurSearch = { fg = c.bg, bg = c.yellow, bold = true },
+						IncSearch = { fg = c.bg, bg = c.yellow, bold = true },
+					}
+				end,
 			})
 			vim.cmd.colorscheme("fluoromachine")
 		end,
@@ -193,7 +201,7 @@ function ThemePicker()
 		on_change = function(item)
 			---@cast item ThemeItem
 			apply_theme(item)
-			preview_elsewhere(item.name)
+			preview_elsewhere(item.variant and (item.name .. ":" .. item.variant) or item.name)
 		end,
 		on_submit = function(item)
 			submitted = true

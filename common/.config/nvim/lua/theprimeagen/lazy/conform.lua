@@ -98,7 +98,6 @@ return {
 				php = { "pint" },
 				-- swift-format (Apple) só se o projeto tiver .swift-format; senão SwiftFormat
 				swift = { "swift_format", "swiftformat", stop_after_first = true },
-				kotlin = { "ktlint" },
 			},
 			formatters = {
 				["clang-format"] = {
@@ -113,11 +112,6 @@ return {
 					condition = function(_, ctx)
 						return vim.fs.find(".swift-format", { path = ctx.dirname, upward = true })[1] ~= nil
 					end,
-				},
-				-- ktlint sai com 1 quando sobram violações não corrigíveis
-				-- (ex.: @Composable em PascalCase), mas o stdout já vem formatado
-				ktlint = {
-					exit_codes = { 0, 1 },
 				},
 				pint = {
 					command = "./vendor/bin/pint",

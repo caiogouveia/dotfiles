@@ -4,6 +4,7 @@ return {
 	event = "VeryLazy",
 	dependencies = { "nvim-lua/plenary.nvim" },
 	config = function()
+		require("theprimeagen.backdrop").attach("harpoon")
 		local harpoon = require("harpoon")
 
 		harpoon:setup()

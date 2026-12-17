@@ -13,6 +13,7 @@ alias la="ls -la --color=auto"
 alias lla="ls -la --color=auto"
 alias more="less"
 alias tamanho_pastas="du -h -d 1"
+alias top_pastas="du -h -d 1 | sort -rh | head -11"
 alias tmux_kill_server="tmux kill-server"
 
 # git

@@ -8,6 +8,8 @@ return {
     },
 
     config = function()
+        require("theprimeagen.backdrop").attach("TelescopePrompt")
+
         require('telescope').setup({
             defaults = {
                 preview = {

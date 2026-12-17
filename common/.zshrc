@@ -35,10 +35,10 @@ source "$HOME/.config/zsh/exports.sh"
 
 # tmux-sessionizer
 bindkey -s ^f "tmux-sessionizer\n"
-bindkey -s '\eh' "tmux-sessionizer -s 0\n"
-bindkey -s '\et' "tmux-sessionizer -s 1\n"
-bindkey -s '\en' "tmux-sessionizer -s 2\n"
-bindkey -s '\es' "tmux-sessionizer -s 3\n"
+# bindkey -s '\eh' "tmux-sessionizer -s 0\n"
+# bindkey -s '\et' "tmux-sessionizer -s 1\n"
+# bindkey -s '\en' "tmux-sessionizer -s 2\n"
+# bindkey -s '\es' "tmux-sessionizer -s 3\n"
 
 # Add local bin to PATH
 export PATH="$HOME/.local/bin:$PATH"
@@ -54,7 +54,3 @@ export PATH=$PATH:$HOME/.maestro/bin
 alias openspec='bun ~/.bun/install/global/node_modules/@fission-ai/openspec/bin/openspec.js'
 export DO_NOT_TRACK=1
 
-# ssh-agent do gnome-keyring (gcr) — Linux
-if [[ "$OSTYPE" == linux* && -S "$XDG_RUNTIME_DIR/gcr/ssh" ]]; then
-  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
-fi
