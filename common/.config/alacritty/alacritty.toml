@@ -13,9 +13,9 @@ shape = "Beam"
 blinking = "Always"
 
 [font]
-size = 14
+size = 9.0
 offset.x = 0
-offset.y = 0
+offset.y = 2
 glyph_offset.x = 0
 glyph_offset.y = 0
 
@@ -25,7 +25,7 @@ args = ["-i", "-c", "exec tmux"]
 
 [window]
 blur = true
-opacity = 0.88
+opacity = 0.98
 option_as_alt = "Both"
 
 [window.dimensions]
@@ -33,17 +33,21 @@ columns = 80
 lines = 24
 
 [font.normal]
-family = "Agave Nerd Font"
+family = "JetBrainsMono Nerd Font"
+# family = "Agave Nerd Font"
 style = "Regular"
 
 [font.bold]
-family = "Agave Nerd Font"
+# family = "JetBrains Mono NF"
+# family = "Agave Nerd Font"
 style = "Bold"
 
 [font.italic]
-family = "Agave Nerd Font"
+# family = "JetBrains Mono NF"
+# family = "Agave Nerd Font"
 style = "Italic"
 
 [font.bold_italic]
-family = "Agave Nerd Font"
+# family = "JetBrains Mono NF"
+# family = "Agave Nerd Font"
 style = "Bold Italic"
