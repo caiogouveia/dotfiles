@@ -15,12 +15,12 @@ PanelWindow {
   readonly property var pinnedApps: [
     { name: "Terminal", icon: "com.mitchellh.ghostty", exec: "ghostty", match: "ghostty" },
     { name: "Firefox", icon: "firefox", exec: "firefox", match: "firefox" },
-    { name: "Chrome", icon: "google-chrome", exec: "google-chrome-stable", match: "google-chrome" },
+    { name: "Chrome", icon: "google-chrome", exec: "google-chrome-stable --password-store=gnome-libsecret", match: "google-chrome" },
     { name: "Files", icon: "org.gnome.Nautilus", exec: "nautilus", match: "nautilus" },
     { name: "Zed", icon: "dev.zed.Zed", exec: "zed", match: "zed" },
-    { name: "Teams", icon: "chrome-ompifgpmddkgmclendfeacglnodjjndh-Default", exec: "/opt/google/chrome/google-chrome --profile-directory=Default --app-id=ompifgpmddkgmclendfeacglnodjjndh", match: "ompifgpmddkgmclendfeacglnodjjndh" },
-    { name: "Outlook", icon: "chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Default", exec: "/opt/google/chrome/google-chrome --profile-directory=Default --app-id=faolnafnngnfdaknnbpnkhgohbobgegn", match: "faolnafnngnfdaknnbpnkhgohbobgegn" },
-    { name: "WhatsApp", icon: "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default", exec: "/opt/google/chrome/google-chrome --profile-directory=Default --app-id=hnpfjngllnobngcgfapefoaidbinmjnm", match: "hnpfjngllnobngcgfapefoaidbinmjnm" }
+    { name: "Teams", icon: "chrome-ompifgpmddkgmclendfeacglnodjjndh-Default", exec: "/opt/google/chrome/google-chrome --password-store=gnome-libsecret --profile-directory=Default --app-id=ompifgpmddkgmclendfeacglnodjjndh", match: "ompifgpmddkgmclendfeacglnodjjndh" },
+    { name: "Outlook", icon: "chrome-faolnafnngnfdaknnbpnkhgohbobgegn-Default", exec: "/opt/google/chrome/google-chrome --password-store=gnome-libsecret --profile-directory=Default --app-id=faolnafnngnfdaknnbpnkhgohbobgegn", match: "faolnafnngnfdaknnbpnkhgohbobgegn" },
+    { name: "WhatsApp", icon: "chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default", exec: "/opt/google/chrome/google-chrome --password-store=gnome-libsecret --profile-directory=Default --app-id=hnpfjngllnobngcgfapefoaidbinmjnm", match: "hnpfjngllnobngcgfapefoaidbinmjnm" }
   ]
 
   readonly property var runningToplevels: Hyprland.toplevels ? Hyprland.toplevels.values : []

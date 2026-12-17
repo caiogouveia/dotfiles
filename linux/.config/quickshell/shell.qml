@@ -4,4 +4,7 @@ ShellRoot {
   // Bar {}
   // Sidebar {}
   CommandPalette {}
+  TailscaleMenu {}
+  PowerMenu {}
+  WifiMenu {}
 }

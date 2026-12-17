@@ -29,6 +29,7 @@ PanelWindow {
   readonly property var systemActions: root.isSway ? [
     { id: "lock", icon: "󰌾", label: "Bloquear", exec: ["swaylock", "-f", "-c", "000000"] },
     { id: "reload-sway", icon: "󰑐", label: "Recarregar Sway", exec: ["swaymsg", "reload"] },
+    { id: "reload-wallpaper", icon: "󰸉", label: "Recarregar Wallpaper", exec: ["sh", "-c", "exec ~/.local/bin/sway-wallpaper-changer.sh"] },
     { id: "reload-shell", icon: "󰑓", label: "Recarregar Shell", exec: ["sh", "-c", "pkill -x quickshell; exec ~/.local/bin/run-shell.sh"] },
     { id: "logout", icon: "󰍃", label: "Sair", exec: ["swaymsg", "exit"] },
     { id: "reboot", icon: "󰜉", label: "Reiniciar", exec: ["systemctl", "reboot"] },
