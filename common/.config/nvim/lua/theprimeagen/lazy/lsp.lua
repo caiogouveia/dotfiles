@@ -43,15 +43,15 @@ return {
                     end
                     -- vim.lsp.buf.hover()
                     vim.lsp.buf.hover({
-                        border = "rounded",   -- ← INVÁLIDO no 0.11
+                        border = "rounded",
                         title = " Hover ",
                         max_width = 80,
                     })
                 end, opts)
                 vim.keymap.set('n', '<leader>vws', vim.lsp.buf.workspace_symbol, opts)
                 vim.keymap.set('n', '<leader>vd', vim.diagnostic.open_float, opts)
-                vim.keymap.set('n', '[d', vim.diagnostic.goto_next, opts)
-                vim.keymap.set('n', ']d', vim.diagnostic.goto_prev, opts)
+                vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = 1, float = true }) end, opts)
+                vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = -1, float = true }) end, opts)
                 vim.keymap.set('n', '<leader>vca', vim.lsp.buf.code_action, opts)
                 vim.keymap.set('n', '<leader>vrr', vim.lsp.buf.references, opts)
                 vim.keymap.set('n', '<leader>vrn', vim.lsp.buf.rename, opts)
@@ -120,7 +120,9 @@ return {
         vim.lsp.config("sourcekit", {
             filetypes = { "swift", "objc", "objcpp" },
         })
-        vim.lsp.enable("sourcekit")
+        if vim.fn.executable("sourcekit-lsp") == 1 then
+            vim.lsp.enable("sourcekit")
+        end
 
         require("mason-lspconfig").setup({
             ensure_installed = {
@@ -183,7 +185,7 @@ return {
         --         focusable = false,
         --         style = "minimal",
         --         border = "rounded",
-        --         source = "always",
+        --         source = true,
         --         header = "",
         --         prefix = "",
         --     },
@@ -195,7 +197,7 @@ return {
                 focusable = false,
                 style = "minimal",
                 border = "rounded",
-                source = "always",
+                source = true,
                 header = "",
                 prefix = "",
             },
