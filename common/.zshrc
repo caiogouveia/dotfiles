@@ -53,3 +53,8 @@ export PATH=$PATH:$HOME/.maestro/bin
 # OpenSpec rodando com Bun (o shebang do pacote usa node)
 alias openspec='bun ~/.bun/install/global/node_modules/@fission-ai/openspec/bin/openspec.js'
 export DO_NOT_TRACK=1
+
+# ssh-agent do gnome-keyring (gcr) — Linux
+if [[ "$OSTYPE" == linux* && -S "$XDG_RUNTIME_DIR/gcr/ssh" ]]; then
+  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
+fi
