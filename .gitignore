@@ -2,3 +2,23 @@
 .DS_Store
 common/.config/ghostty/current-theme.conf
 common/.config/alacritty/current-theme.toml
+
+# Restos de merge conflict
+*_BACKUP_*
+*_BASE_*
+*_LOCAL_*
+*_REMOTE_*
+*.orig
+
+# Backups
+*.bak*
+*OLD
+*.backup
+*.antes-*
+
+# Logs/debug
+.nvimlog
+.99.debug
+
+# Estado local (tema ativo)
+common/.config/nvim/.colorscheme
