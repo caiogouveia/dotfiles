@@ -19,12 +19,11 @@ set $left h
 set $down j
 set $up k
 set $right l
+
 # Your preferred terminal emulator
 set $term alacritty
+
 # Your preferred application launcher
-set $menu fuzzel
-# set $menu wofi --show drun
-# set $menu wmenu-run
 set $menu-alter qs -p ~/.config/quickshell ipc call palette toggle
 
 # font pango:Agave Nerd Font Mono 10
@@ -32,18 +31,18 @@ font pango:Iosevka Charon 11
 seat * xcursor_theme sgi 24
 
 # exec --no-startup-id dbus-update-activation-environment --all
+exec dbus-update-activation-environment --sustemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDC_CURRENT_DESKTOP
 exec systemctl --user import-environment
 
-# Eww dock
-# exec_always eww daemon
-# exec_always eww -c ~/.config/eww open dock
-
-exec --no-startup-id ~/.local/bin/sway-wallpaper-changer.sh
+exec_always --no-startup-id ~/.local/bin/sway-wallpaper-changer.sh
 exec_always --no-startup-id mako
-exec hypridle
+
+# exec hypridle
 exec ~/.local/bin/run-shell.sh
 
-# exec dbus-launch waybar
+# Terminal flutuante ao iniciar
+for_window [app_id="term-float"] floating enable, resize set 640 480, move position center
+exec $term --class term-float
 
 ### Output configuration
 #
@@ -98,14 +97,8 @@ input type:keyboard {
 # Identifier: 1241:41119:E-Signal_USB_Gaming_Mouse
 input "1241:41119:E-Signal_USB_Gaming_Mouse" {
     accel_profile flat
-    pointer_accel 0.5
+    pointer_accel -0.2
 }
-
-# input "type:keyboard"	{
-#     xkb_layout br
-#         xkb_variant abnt2
-#         xkb_model abnt2
-# }
 
 input type:touchpad {
     tap enabled
@@ -127,7 +120,6 @@ input type:touchpad {
 
     # Start your launcher
     bindsym $mod+Space exec $menu-alter
-    bindsym $mod+d exec $menu
 
     # Wallpaper picker
     bindsym $mod+Shift+w exec ~/.local/bin/wofi-wallpaper
@@ -209,21 +201,22 @@ input type:touchpad {
     bindsym $mod+v splitv
 
     # Switch the current container between different layout styles
-    bindsym $mod+s layout stacking
-    bindsym $mod+w layout tabbed
-    bindsym $mod+e layout toggle split
+    # bindsym $mod+s layout stacking
+    # bindsym $mod+w layout tabbed
+    # bindsym $mod+e layout toggle split
 
     # Make the current focus fullscreen
     bindsym $mod+f fullscreen
 
     # Toggle the current focus between tiling and floating mode
-    bindsym $mod+Shift+space floating toggle
+    # bindsym $mod+Shift+space floating toggle
+    bindsym $mod+Shift+v floating toggle
 
     # Swap focus between the tiling area and the floating area
     # bindsym $mod+space focus mode_toggle
 
     # Move focus to the parent container
-    bindsym $mod+a focus parent
+    # bindsym $mod+a focus parent
 #
 # Scratchpad:
 #
@@ -290,10 +283,13 @@ bindsym $mod+r mode "resize"
     bindsym $mod+Shift+s exec grim -g "$(slurp)" - | swappy -f -
 
 # colors
-client.focused #9b8d7f #9b8d7f #000000 #9b8d7f #9b8d7f
+# client.focused #9b8d7f #9b8d7f #000000 #9b8d7f #9b8d7f
+# client.focused_inactive #202020 #202020 #9b8d7f #202020 #202020
+# client.unfocused #202020 #202020 #9b8d7f #202020 #202020
+
+client.focused #85448E #85448E #ffffff #85448E #85448E
 client.focused_inactive #202020 #202020 #9b8d7f #202020 #202020
 client.unfocused #202020 #202020 #9b8d7f #202020 #202020
-
 
 # Gaps
 gaps inner 15

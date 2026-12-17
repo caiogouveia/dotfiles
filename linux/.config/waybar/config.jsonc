@@ -5,43 +5,50 @@
     "position": "top", // Waybar position (top|bottom|left|right)
     "fixed-center": true,
     "height": 37, // Waybar height (to be removed for auto height)
-    "width": 1600, // Waybar width
+    // "width": 1600, // Waybar width
     // "spacing": 0, // Gaps between modules (4px)
     "reload_style_on_change": true,
-    "margin-top": 0,
+    "margin-top": 5,
     "margin-left": 5,
     "margin-right": 5,
-    "margin-bottom": 2,
+    "margin-bottom": 5,
     // Choose the order of the modules
     "modules-left": [
         "custom/terminal",
-        "hyprland/workspaces",
-        // "sway/workspaces",
+        // "hyprland/workspaces",
+        "sway/workspaces",
         "mpris"
     ],
     "modules-center": [
-        "hyprland/scratchpad"
+        // "hyprland/scratchpad"
+        "sway/scratchpad"
     ],
     "modules-right": [
-        "custom/gammastep",
-        "idle_inhibitor",
-        // "privacy",
-        // "bluetooth",
-        "network",
-        // "power-profiles-daemon",
-        // "cpu",
+        // sistema
+        "cpu",
         "memory",
+        "disk",
         // "temperature",
+        // rede
+        "network",
+        "custom/tailscale",
+        // "bluetooth",
+        // som / tela
+        "pulseaudio",
         "backlight",
         // "battery",
+        // "power-profiles-daemon",
+        // "privacy",
+        // toggles
+        "idle_inhibitor",
+        "custom/gammastep",
         "tray",
-        "pulseaudio",
         "clock",
         "custom/power"
     ],
     // Modules configuration
-    "hyprland/workspaces": {
-    // "sway/workspaces": {
+    // "hyprland/workspaces": {
+    "sway/workspaces": {
         "persistent-workspaces": {
     "1": [],
     "2": [],
@@ -98,15 +105,16 @@
     "idle_inhibitor": {
         "format": "{icon}",
         "format-icons": {
-            "activated": "",
-            "deactivated": ""
+            "activated": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>",
+            "deactivated": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>"
         }
     },
     "tray": {
-        "icon-size": 21,
-        "spacing": 10,
+        "icon-size": 18,
+        "spacing": 8,
         "icons": {
           "blueman": "bluetooth",
+          "spotify-client": "/snap/spotify/current/usr/share/spotify/icons/spotify-linux-32.png",
           "TelegramDesktop": "$HOME/.local/share/icons/hicolor/16x16/apps/telegram.png"
         }
     },
@@ -117,12 +125,21 @@
         "format": "{:%a  %d/%m/%Y - %H:%M:%S}",
         "interval": 1
     },
-    // "cpu": {
-    //     "format": "{usage} % ",
-    //     "tooltip": false
-    // },
+    "cpu": {
+        "format": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>   {usage}%",
+        "interval": 2,
+        "tooltip": false
+    },
     "memory": {
-        "format": "{} % mem"
+        "format": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>   {}%",
+        "tooltip-format": "RAM: {used:0.1f} / {total:0.1f} GiB"
+    },
+    "disk": {
+        "interval": 30,
+        // "format": "SSD: {free} / {total} ({percentage_free}%)",
+        "format": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>   {percentage_free}% livre",
+        "path": "/",
+        "tooltip-format": "SSD: {used} / {total} ({free} livre)"
     },
     // "temperature": {
     //     // "thermal-zone": 2,
@@ -168,20 +185,22 @@
     },
     "network": {
         "interface": "wlp3s0*", // (Optional) To force the use of this interface
-        "format-wifi": "  {signalStrength}%",
+        "format-wifi": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>    {signalStrength}%",
         // complete
         // "format-wifi": "{essid} ({signalStrength}%)    {bandwidthDownBits}  {bandwidthUpBits}",
         // "format-ethernet": "{ipaddr}/{cidr} ",
         "tooltip-format": "{ifname} via {gwaddr} ",
         "format-linked": "{ifname} (No IP) ",
         "format-disconnected": "Disconnected ⚠",
-        "format-alt": "{ifname}: {ipaddr}/{cidr}",
+        "tooltip-format-wifi": "{essid} · {signalStrength}%\n{ipaddr}/{cidr} via {gwaddr}",
+        "on-click": "qs -p $HOME/.config/quickshell ipc call wifi toggle",
+        "on-click-right": "nm-connection-editor",
         "interval": 1
     },
     "pulseaudio": {
-        "format": "<span color='#ffa000'>vol</span> {volume}% <span color='#ffa000'>{icon}</span>",
-        "format-bluetooth": "<span color='#ffa000'>vol</span> {volume}% <span color='#ffa000'>{icon}</span>",
-        "format-muted": "<span color='#ffa000'>vol</span> muted",
+        "format": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt' color='#ffa000'>󰕾</span>   {volume}% <span color='#ffa000'>{icon}</span>",
+        "format-bluetooth": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt' color='#ffa000'>󰋋</span>   {volume}% <span color='#ffa000'>{icon}</span>",
+        "format-muted": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt' color='#ffa000'>󰖁</span>   mudo",
         "format-icons": {
             "default": ["░░░░░░░░░░", "█░░░░░░░░░", "██░░░░░░░░", "███░░░░░░░", "████░░░░░░", "█████░░░░░", "██████░░░░", "███████░░░", "████████░░", "█████████░", "██████████"]
         },
@@ -190,27 +209,34 @@
         "on-scroll-down": "$HOME/.local/bin/volume-osd.sh down"
     },
     "mpris": {
-        "format": "{player_icon} {dynamic}",
-        "format-paused": "{status_icon} {dynamic}",
+        "format": "{player_icon}  {dynamic}",
+        "format-paused": "{status_icon}  {dynamic}",
         "max-length": 40,
         "player-icons": {
-            "spotify": "",
-            "default": "🎜"
+            "spotify": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>",
+            "default": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'>🎜</span>"
         },
         "status-icons": {
-            "paused": "",
-            "playing": ""
+            "paused": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>",
+            "playing": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>"
         }
     },
     "custom/terminal": {
-        "format": "",
+        "format": "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'></span>",
         "tooltip": false,
         "on-click": "ghostty"
     },
     "custom/power": {
-        "format" : "⏻ ",
+        "format" : "<span font_family='JetBrainsMono Nerd Font' size='120%' rise='-1pt'>⏻</span>",
         "tooltip": false,
         "on-click": "$HOME/.local/bin/power-menu.sh"
+    },
+    "custom/tailscale": {
+        "exec": "$HOME/.local/bin/tailscale-waybar.sh watch",
+        "return-type": "json",
+        "restart-interval": 5,
+        "on-click": "qs -p $HOME/.config/quickshell ipc call tailscale toggle",
+        "on-click-right": "$HOME/.local/bin/tailscale-waybar.sh toggle"
     },
     "custom/gammastep": {
         "format": "{}",
@@ -219,27 +245,27 @@
         "exec": "sleep 0.05; $HOME/.local/bin/gammastep.sh",
         "on-click": "$HOME/.local/bin/gammastep.sh toggle"
     }
-},
-{
-    "layer": "bottom",
-    "position": "bottom",
-    "height": 30, // Waybar height (to be removed for auto height)
-    "spacing": 0, // Gaps between modules (4px)
-    "margin-top": 0,
-    "margin-left": 5,
-    "margin-right": 5,
-    "margin-bottom": 2,
-    "modules-center": [
-        "wlr/taskbar"
-    ],
-    "wlr/taskbar": {
-        "format": "{icon} {title}",
-        "icon-size": 18,
-        "icon-theme": "Adwaita",
-        "tooltip-format": "{title} | {app_id}",
-        "all-outputs": false,
-        "on-click": "activate",
-        "on-click-middle": "close"
-    }
 }
+// {
+//     "layer": "bottom",
+//     "position": "bottom",
+//     "height": 30, // Waybar height (to be removed for auto height)
+//     "spacing": 0, // Gaps between modules (4px)
+//     "margin-top": 0,
+//     "margin-left": 5,
+//     "margin-right": 5,
+//     "margin-bottom": 2,
+//     "modules-center": [
+//         "wlr/taskbar"
+//     ],
+//     "wlr/taskbar": {
+//         "format": "{icon} {title}",
+//         "icon-size": 18,
+//         "icon-theme": "Adwaita",
+//         "tooltip-format": "{title} | {app_id}",
+//         "all-outputs": false,
+//         "on-click": "activate",
+//         "on-click-middle": "close"
+//     }
+// }
 ]

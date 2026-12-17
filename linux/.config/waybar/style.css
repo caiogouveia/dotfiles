@@ -127,13 +127,14 @@ button:hover {
 #power-profiles-daemon,
 #custom-power,
 #custom-gammastep,
+#custom-tailscale,
 #custom-terminal {
     color: #ffffff;
     margin-top: 2px;
     margin-bottom: 2px;
     min-width: 22px;
-    margin: 0 4px;
-    padding: 0 10px;
+    margin: 0 2px;
+    padding: 0 6px;
     /* border: 1px solid red; */
 }
 
@@ -169,13 +170,13 @@ button:hover {
 }
 
 #clock {
-    border: 2px solid alpha(@trasse, 0.85);
-    background-color: rgba(0,0,0, 0.55);
-    border-radius: 15px;
-    margin-right: 5px;
-    margin-left: 5px;
-    padding: 0 10px;
+    /* border: 2px solid alpha(@trasse, 0.85); */
     /* background-color: alpha(@bg, 0.55); */
+    /* border-radius: 15px; */
+    /* margin-right: 5px; */
+    /* margin-left: 5px; */
+    /* padding: 0 10px; */
+    /* margin: 4px; */
 }
 
 #battery {
@@ -298,13 +299,9 @@ label:focus {
 }
 
 #tray {
-    /* background-color: #2980b9; */
     color: #ffffff;
-    background-color: rgba(0,0,0, 0.55);
-    border-radius: 15px;
-    border: 2px solid alpha(@laranja, 0.85);
-    margin-right: 5px;
-    margin-left: 5px;
+    padding: 0 6px;
+    margin: 4px 2px;
 }
 
 #tray > .passive {
@@ -406,4 +403,30 @@ label:focus {
 
 #taskbar button.minimized {
     color: rgba(255, 255, 255, 0.5);
+}
+
+#custom-tailscale {
+    border-bottom: 2px solid transparent;
+}
+
+#custom-tailscale.connected {
+    color: #50fa7b;
+}
+
+#custom-tailscale.disconnected,
+#custom-tailscale.stopped {
+    color: alpha(@red, 0.8);
+}
+
+#custom-tailscale.exitnode {
+    border-bottom: 2px solid @fg;
+    background-color: @fg;
+    color: @bg;
+}
+
+/* tray vazio não ocupa espaço */
+#tray.empty {
+    padding: 0;
+    margin: 0;
+    min-width: 0;
 }
