@@ -14,9 +14,9 @@ font-family = "Agave Nerd Font"
 # font-family = "JetBrainsMono Nerd Font"
 
 
-# font-thicken = true
+font-thicken = true
 # font-style = "ExtraBold"
-font-size = 16
+font-size = 12
 
 # Window, cursor, theme config
 window-height=24
