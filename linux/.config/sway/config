@@ -31,7 +31,7 @@ font pango:Iosevka Charon 11
 seat * xcursor_theme sgi 24
 
 # exec --no-startup-id dbus-update-activation-environment --all
-exec dbus-update-activation-environment --sustemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDC_CURRENT_DESKTOP
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XCURSOR_THEME XCURSOR_SIZE && systemctl --user restart xdg-desktop-portal-gtk xdg-desktop-portal
 exec systemctl --user import-environment
 
 exec_always --no-startup-id ~/.local/bin/sway-wallpaper-changer.sh
@@ -58,16 +58,8 @@ exec $term --class term-float
 #
 # Example configuration:
 #
-set $swaylockCommand swaylock --screenshots \
-		--ignore-empty-password \
-		--daemonize \
-		--indicator-caps-lock \
-		--indicator \
-		--clock \
-		--timestr "󰥔 %Hh %Mm %Ss"\
-		--datestr "󰃭 %b-%d-%Y" \
-		--show-failed-attempts \
-		--indicator-idle-visible
+# Fundo: print desfocado (sway-lock.sh); tema: ~/.config/swaylock/config
+set $swaylockCommand ~/.local/bin/sway-lock.sh
 
 exec swayidle -w \
          timeout 120 $swaylockCommand \
@@ -116,7 +108,9 @@ input type:touchpad {
     bindsym $mod+Return exec $term
 
     # Kill focused window
-    bindsym $mod+Shift+q kill
+    # bindsym $mod+Shift+q kill
+    # omarchy style
+    bindsym $mod+q kill
 
     # Start your launcher
     bindsym $mod+Space exec $menu-alter
@@ -138,7 +132,7 @@ input type:touchpad {
     bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
 
     # lock session
-    bindsym $mod+Shift+l exec 'swaylock -f -c 000000'
+    bindsym $mod+Shift+l exec $swaylockCommand
 #
 # Moving around:
 #
