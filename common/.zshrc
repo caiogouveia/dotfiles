@@ -54,3 +54,5 @@ export PATH=$PATH:$HOME/.maestro/bin
 alias openspec='bun ~/.bun/install/global/node_modules/@fission-ai/openspec/bin/openspec.js'
 export DO_NOT_TRACK=1
 
+
+. "$HOME/.config/laravel-cli/env.sh"
