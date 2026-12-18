@@ -1,10 +1,11 @@
 import Quickshell
 
 ShellRoot {
-  // Bar {}
+  Bar {}
   // Sidebar {}
   CommandPalette {}
   TailscaleMenu {}
   PowerMenu {}
   WifiMenu {}
+  BluetoothMenu {}
 }

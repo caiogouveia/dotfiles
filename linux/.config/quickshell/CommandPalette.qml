@@ -130,7 +130,7 @@ PanelWindow {
   // scrim - clica fora pra fechar
   Rectangle {
     anchors.fill: parent
-    color: Qt.rgba(0, 0, 0, 0.35)
+    color: Qt.rgba(0, 0, 0, 0.15)
 
     MouseArea {
       anchors.fill: parent
@@ -144,7 +144,7 @@ PanelWindow {
       width: 560
       implicitHeight: cardLayout.implicitHeight + 24
       radius: 18
-      color: Qt.rgba(0, 0, 0, 0.85)
+      color: Qt.rgba(0.06, 0.06, 0.08, 0.97)
       border.width: 3
       border.color: Qt.rgba(1, 1, 1, 0.22)
 
