@@ -7,8 +7,8 @@
 #                 para capturá-la inteira, ou arraste
 #                 para selecionar uma região)
 #   options       região aberta no swappy para anotar   -> Cmd+Shift+5
-#   clip          copia para o clipboard em vez de      -> + Ctrl
-#                 salvar em arquivo
+#   clip          só copia para o clipboard (sem salvar) -> + Ctrl
+#                 (sem 'clip' salva o arquivo E copia)
 
 set -euo pipefail
 
@@ -55,5 +55,7 @@ if [[ "$dest" == clip ]]; then
     notify-send -a Captura -i camera-photo "Captura de tela" "Copiada para a área de transferência"
 else
     grim "${args[@]}" "$file"
-    notify-send -a Captura -i "$file" "Captura de tela" "$(basename "$file")"
+    # também copia, para colar direto (ex.: Ctrl+V no Claude Code)
+    wl-copy --type image/png < "$file"
+    notify-send -a Captura -i "$file" "Captura de tela" "$(basename "$file") — copiada"
 fi
